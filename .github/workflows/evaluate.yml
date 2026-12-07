@@ -1,0 +1,45 @@
+name: Evaluate agent
+on:
+  workflow_dispatch:
+    inputs:
+      real_ai:
+        description: 'Ejecutar Copilot real (consume cuota)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v6
+        if: inputs.real_ai
+        with:
+          node-version: '24'
+      - name: Install Copilot
+        if: inputs.real_ai
+        run: npm install -g @github/copilot
+      - name: Evaluate real agent
+        if: inputs.real_ai
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          test -n "$COPILOT_GITHUB_TOKEN" || { echo 'Missing COPILOT_GITHUB_TOKEN'; exit 2; }
+          python demo.py evaluate --no-judge --fail-on-gate
+      - name: Deterministic failure demonstration (fixture, not AI)
+        if: ${{ !inputs.real_ai }}
+        run: python demo.py fixture --gate 1 --fail-on-gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation-evidence
+          path: runs/
+          retention-days: 7
