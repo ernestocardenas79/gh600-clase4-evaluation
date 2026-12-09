@@ -17,7 +17,7 @@ copilot login
 gh auth login
 ```
 
-Comprueba `copilot -p "Responde OK" -s --no-ask-user`. 
+Comprueba `copilot -p "Responde OK" -s --no-ask-user --model auto`. 
 
 4. Instala la skill oficial de `agentic-aval` con el comando: `gh skills install github/awesome-copilot agentic-eval`. Selecciona el agente de destino `GitHub Copilot` y alcance de proyecto (`project`) si se solicita. 
 
